@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartClinic GeoVoice | Map & Voice Hospital Booking</title>
+    <meta name="description"
+        content="AI voice-based hospital booking platform with map integration for India. Find and book the best hospitals instantly.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Leaflet.js CSS for Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+
+<body>
+    <!-- ============ NAVBAR ============ -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-logo" onclick="showPage('home')">
+                <span class="logo-icon">🗺️</span>
+                <span class="logo-text">Geo<span class="logo-accent">Voice</span></span>
+            </a>
+            <div class="nav-links">
+                <a href="#" class="nav-link active" id="nav-home" onclick="showPage('home')">Home</a>
+                <a href="#" class="nav-link" id="nav-booking" onclick="showPage('booking')">Book Hospital</a>
+                <a href="#" class="nav-link" id="nav-hospitals" onclick="showPage('hospitals-page')">All Hospitals</a>
+                <a href="#" class="nav-link" id="nav-login" onclick="showPage('login')">Admin Portal</a>
+            </div>
+            <button class="mobile-menu-btn" id="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+        <div class="mobile-menu" id="mobile-menu">
+            <a href="#" onclick="showPage('home'); toggleMobileMenu()">Home</a>
+            <a href="#" onclick="showPage('booking'); toggleMobileMenu()">Book Hospital</a>
+            <a href="#" onclick="showPage('hospitals-page'); toggleMobileMenu()">All Hospitals</a>
+            <a href="#" onclick="showPage('login'); toggleMobileMenu()">Admin Portal</a>
+        </div>
+    </nav>
+
+    <!-- ============ HOME PAGE ============ -->
+    <main class="page active" id="home">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-bg">
+                <div class="hero-gradient"></div>
+                <div class="floating-shapes">
+                    <div class="shape shape-1"></div>
+                    <div class="shape shape-2"></div>
+                    <div class="shape shape-3"></div>
+                </div>
+            </div>
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="badge-dot"></span>
+                    India's Top Hospital Network 🇮🇳
+                </div>
+                <h1 class="hero-title">
+                    Voice + Map Powered<br>
+                    <span class="gradient-text">Hospital Booking</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Select your state and district in India, speak your disease or hospital name, and let our AI find
+                    the absolute best hospital and book it instantly.
+                </p>
+                <div class="hero-cta">
+                    <button class="btn btn-primary btn-lg pulse-click" onclick="showPage('booking')">
+                        <span class="btn-icon">🎙️</span>
+                        Start Voice Booking
+                    </button>
+                    <button class="btn btn-glass btn-lg" onclick="showPage('hospitals-page')">
+                        Explore Map
+                    </button>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-value">28</span>
+                        <span class="stat-label">States</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">100+</span>
+                        <span class="stat-label">Districts</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">Top 1%</span>
+                        <span class="stat-label">Hospitals</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-badge">Platform Features</span>
+                    <h2 class="section-title">How <span class="gradient-text">GeoVoice</span> Works</h2>
+                </div>
+                <div class="steps-grid">
+                    <div class="step-card fade-up">
+                        <div class="step-icon">🗺️</div>
+                        <h3>1. Select Location</h3>
+                        <p>Pick your State and District. Our Leaflet map will automatically zero in on your selected
+                            area in India.</p>
+                    </div>
+                    <div class="step-card fade-up" style="animation-delay: 0.1s">
+                        <div class="step-icon">🗣️</div>
+                        <h3>2. Speak Your Need</h3>
+                        <p>Say "I have chest pain" or "Book Apollo Hospital". Whisper API instantly converts speech to
+                            text.</p>
+                    </div>
+                    <div class="step-card fade-up" style="animation-delay: 0.2s">
+                        <div class="step-icon">🧠</div>
+                        <h3>3. AI Matching</h3>
+                        <p>Our deep matching engine links your disease to a specialty and finds the best rated hospital.
+                        </p>
+                    </div>
+                    <div class="step-card fade-up" style="animation-delay: 0.3s">
+                        <div class="step-icon">✅</div>
+                        <h3>4. Instant Booking & TTS</h3>
+                        <p>We trigger an AI Voice Confirmation and SMTP Email, booking you into the local hospital
+                            automatically.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ============ BOOKING PAGE (Map + Voice) ============ -->
+    <main class="page" id="booking">
+        <section class="booking-section">
+            <div class="container booking-layout">
+
+                <!-- Left Column: Map & Selectors -->
+                <div class="booking-left">
+                    <div class="panel map-panel">
+                        <div class="panel-header">
+                            <h3>📍 India Location Map</h3>
+                            <p>Select location to discover hospitals</p>
+                        </div>
+
+                        <!-- Selectors -->
+                        <div class="location-selectors">
+                            <div class="select-group">
+                                <label>State</label>
+                                <select id="state-select" class="input-field" onchange="onStateChange()">
+                                    <option value="" disabled selected>Select State</option>
+                                    <!-- Populated by JS -->
+                                </select>
+                            </div>
+                            <div class="select-group">
+                                <label>District</label>
+                                <select id="district-select" class="input-field" onchange="onDistrictChange()" disabled>
+                                    <option value="" disabled selected>Select District</option>
+                                    <!-- Populated by JS -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Map Container -->
+                        <div id="hospital-map" class="map-container"></div>
+                        <div class="map-legend">
+                            <span class="legend-item"><span class="legend-dot orange"></span> Best Match</span>
+                            <span class="legend-item"><span class="legend-dot blue"></span> General Hospital</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Voice AI -->
+                <div class="booking-right">
+                    <div class="panel voice-panel">
+                        <div class="panel-header text-center">
+                            <h3>🎙️ Voice Receptionist</h3>
+                            <p>Speak disease, specialization or hospital name</p>
+                        </div>
+
+                        <!-- Patient Info -->
+                        <div class="patient-info-form">
+                            <input type="text" id="patient-name" class="input-field input-sm"
+                                placeholder="Patient Name (Optional)" value="Voice User">
+                        </div>
+
+                        <!-- Voice Visualizer -->
+                        <div class="voice-visualizer-block">
+                            <div class="voice-visualizer" id="voice-visualizer">
+                                <div class="pulse-ring"></div>
+                                <div class="pulse-ring delay-1"></div>
+                                <div class="pulse-ring delay-2"></div>
+                                <button class="mic-button" id="mic-button" onclick="toggleVoice()">
+                                    <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                                        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                                        <line x1="12" y1="19" x2="12" y2="23" />
+                                        <line x1="8" y1="23" x2="16" y2="23" />
+                                    </svg>
+                                    <svg class="stop-icon hidden" viewBox="0 0 24 24" fill="currentColor">
+                                        <rect x="6" y="6" width="12" height="12" rx="2" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="voice-status" id="voice-status">Select a district, then click mic</div>
+                        </div>
+
+                        <!-- Transcript -->
+                        <div class="transcript-area hidden" id="transcript-area">
+                            <label class="transcript-label">I heard:</label>
+                            <div class="transcript-text" id="transcript-text"></div>
+                            <div class="transcript-actions mt-3">
+                                <button class="btn btn-primary w-100 mb-2" onclick="processVoiceText()"
+                                    id="btn-book-now">
+                                    🚀 Find & Auto-Book
+                                </button>
+                                <button class="btn btn-outline borderless w-100" onclick="retryVoice()">
+                                    🔄 Try Again
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Manual Input -->
+                        <div class="manual-input-section mt-4">
+                            <div class="divider"><span>or type request</span></div>
+                            <div class="manual-input-row mt-3">
+                                <input type="text" id="manual-text" class="input-field"
+                                    placeholder="e.g. Book Apollo Hospital in Bangalore"
+                                    onkeydown="if(event.key==='Enter') processManualText()">
+                                <button class="btn btn-primary" onclick="processManualText()">Send</button>
+                            </div>
+                            <div class="voice-hints mt-3">
+                                <strong>Try saying:</strong>
+                                <ul>
+                                    <li>"I have severe chest pain"</li>
+                                    <li>"Book Apollo Hospital for 6 PM"</li>
+                                    <li>"I need a skin doctor"</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Intent Preview / Booking Result -->
+                        <div id="booking-flow-results" class="mt-4">
+                            <!-- Intent Preview -->
+                            <div class="intent-preview hidden mb-3" id="intent-preview">
+                                <h4>🤖 AI NLP Intent</h4>
+                                <div class="intent-grid" id="intent-grid"></div>
+                            </div>
+
+                            <!-- Final Result -->
+                            <div class="booking-result hidden" id="booking-result">
+                                <div class="result-content" id="result-content"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- ============ HOSPITALS LIST PAGE ============ -->
+    <main class="page" id="hospitals-page">
+        <section class="section bg-light">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-badge">Database</span>
+                    <h2 class="section-title">Network <span class="gradient-text">Hospitals</span></h2>
+                </div>
+                <div class="filter-bar mb-4">
+                    <select id="hosp-filter-state" class="input-field" style="max-width: 250px;">
+                        <option value="">All States</option>
+                    </select>
+                    <select id="hosp-filter-specialty" class="input-field" style="max-width: 250px;">
+                        <option value="">All Specializations</option>
+                        <option value="Cardiologist">Cardiologist (Heart)</option>
+                        <option value="Neurologist">Neurologist (Brain)</option>
+                        <option value="Orthopedic">Orthopedic (Bone)</option>
+                        <option value="Pediatrician">Pediatrician (Child)</option>
+                        <option value="Dermatologist">Dermatologist (Skin)</option>
+                        <option value="General Physician">General Physician</option>
+                        <option value="Dentist">Dentist</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="loadAllHospitals()">Filter</button>
+                </div>
+
+                <div class="hospitals-grid" id="hospitals-grid">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ============ LOGIN PAGE ============ -->
+    <main class="page" id="login">
+        <section class="auth-section">
+            <div class="auth-container">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <span class="logo-icon">👑</span>
+                        <h2>Admin Portal</h2>
+                        <p>Sign in to manage maps and DB</p>
+                    </div>
+                    <form id="login-form" onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="login-email" class="input-field" value="admin@smartclinic.geo"
+                                required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="login-password" class="input-field" value="admin123" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100" id="login-btn">
+                            Access Dashboard
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ============ DASHBOARD ============ -->
+    <main class="page" id="dashboard">
+        <section class="dashboard-section section">
+            <div class="container">
+                <!-- Dashboard Header -->
+                <div class="dash-header flex-between mb-4">
+                    <div>
+                        <h2>📊 Control Center</h2>
+                        <p class="dash-welcome">Welcome, <span id="dash-user-name">Admin</span></p>
+                    </div>
+                    <div class="dash-header-actions" style="display:flex; gap:10px;">
+                        <button class="btn btn-primary" onclick="showPage('booking')">🗺️ Map View</button>
+                        <button class="btn btn-outline" onclick="handleLogout()">Logout</button>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid mb-5" id="stats-grid">
+                    <div class="stat-card stat-card-purple">
+                        <div class="stat-card-icon">🏥</div>
+                        <div class="stat-card-value" id="stat-hospitals">0</div>
+                        <div class="stat-card-label">Hospitals Loaded</div>
+                    </div>
+                    <div class="stat-card stat-card-blue">
+                        <div class="stat-card-icon">📅</div>
+                        <div class="stat-card-value" id="stat-appointments">0</div>
+                        <div class="stat-card-label">Voice Bookings</div>
+                    </div>
+                    <div class="stat-card stat-card-green">
+                        <div class="stat-card-icon">✅</div>
+                        <div class="stat-card-value" id="stat-confirmed">0</div>
+                        <div class="stat-card-label">Confirmed</div>
+                    </div>
+                    <div class="stat-card stat-card-red">
+                        <div class="stat-card-icon">❌</div>
+                        <div class="stat-card-value" id="stat-cancelled">0</div>
+                        <div class="stat-card-label">Cancelled</div>
+                    </div>
+                </div>
+
+                <!-- Appointments Table -->
+                <div class="panel">
+                    <div class="panel-header mb-3">
+                        <h3>📋 Recent Voice Bookings</h3>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Hospital</th>
+                                    <th>District</th>
+                                    <th>Patient</th>
+                                    <th>Date/Time</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointments-tbody">
+                                <!-- JS -->
+                            </tbody>
+                        </table>
+                        <p class="empty-state hidden text-center p-4" id="no-appointments">No appointments yet.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ============ TOAST ============ -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Leaflet.js JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="/static/app.js"></script>
+</body>
+
+</html>
