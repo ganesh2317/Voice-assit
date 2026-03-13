@@ -441,6 +441,103 @@ def analyze_voice_text(data: VoiceTextInput, db: Session = Depends(get_db)):
         all_matches=matched_hospitals
     )
 
+from pydantic import BaseModel
+from typing import List, Dict
+
+class ChatMessage(BaseModel):
+    role: str  # 'user' or 'ai'
+    text: str
+
+class ChatRequest(BaseModel):
+    hospital_name: str
+    message: str
+    history: List[ChatMessage] = []
+
+from disease_specialization_engine import map_disease_to_specialization, DISEASE_TO_SPECIALIZATION
+
+DETAILED_ADVICE = {
+    "Cardiologist": "You should avoid physical exertion and sit down immediately. A cardiologist can perform an ECG, echocardiogram and prescribe medication. At {hospital}, their cardiology department is equipped to see you urgently.",
+    "General Physician": "A general physician will examine your vital signs, prescribe medication and advise on further tests. At {hospital}, their GP department can see you today.",
+    "Dentist": "The dental pain you are describing can be caused by a cavity or infected tooth. A dentist can take an X-ray and provide immediate relief. At {hospital}, they have a dental unit.",
+    "Dermatologist": "Skin conditions can be treated with topical or oral medication. The dermatologists at {hospital} can diagnose and prescribe the right treatment for you.",
+    "Orthopedic": "If you have a bone or joint injury, it is important not to put weight on it. The orthopedic department at {hospital} has specialist surgeons and physiotherapy available.",
+    "ENT Specialist": "ENT issues like throat pain, sinus or ear ache can be quickly diagnosed. Our ENT specialists at {hospital} will use an endoscope and prescribe the right treatment.",
+    "Ophthalmologist": "Eye problems need to be checked promptly to avoid complications. The ophthalmology unit at {hospital} has slit lamp examination and visual field tests available.",
+    "Gynecologist": "Our gynecologists at {hospital} are experienced in all women's health issues and can see you as soon as possible.",
+    "Neurologist": "Neurological symptoms like severe headaches, vision changes or weakness can be serious. The neurology team at {hospital} has MRI and CT scan facilities available.",
+    "Pediatrician": "Children should be seen promptly when unwell. The pediatric department at {hospital} has dedicated child specialists and a friendly environment.",
+    "Oncologist": "We understand this is a stressful time. The oncology department at {hospital} can arrange a specialist consultation and imaging scan at the earliest available time.",
+}
+
+EMERGENCY_SYMPTOMS = ["heart attack", "stroke", "seizure", "unconscious", "stop breathing", "paralysis", "severe bleeding", "chest pain"]
+
+def build_smart_response(hospital_name: str, user_message: str, history: List[ChatMessage]) -> str:
+    msg_lower = user_message.lower()
+    
+    # Check if this is an emergency
+    for symptom in EMERGENCY_SYMPTOMS:
+        if symptom in msg_lower:
+            return f"This sounds like an emergency! Please call 108 immediately or head to the emergency ward at {hospital_name} right away. Don't wait — every second counts. Do you need me to guide you on what to do while you wait for help?"
+    
+    # Book appointment follow-up
+    if any(word in msg_lower for word in ["book", "appointment", "when", "schedule", "available", "slot"]):
+        return f"Of course! I can book you an appointment at {hospital_name}. Our next available slot is tomorrow at 10 AM. Shall I confirm the booking for you? If yes, please tell me your name."
+    
+    # Confirm booking if they gave a name (last AI message was about booking)
+    if history and "shall i confirm" in history[-1].text.lower():
+        return f"Perfect! Your appointment at {hospital_name} has been noted. Please arrive 15 minutes early and bring any previous medical reports. Is there anything else I can help you with?"
+    
+    # Closing / satisfied
+    if any(word in msg_lower for word in ["thank", "ok", "okay", "great", "good", "bye", "bye bye", "no", "nothing"]):
+        return f"You are most welcome! Please take care of yourself and do visit {hospital_name} at the earliest. Wishing you a speedy recovery. Goodbye!"
+    
+    # Detect disease / symptom from the message
+    specialization = map_disease_to_specialization(msg_lower)
+    
+    if specialization:
+        template = DETAILED_ADVICE.get(specialization, "Our specialists at {hospital} will be able to help you with proper diagnosis and treatment.")
+        advice = template.replace("{hospital}", hospital_name)
+        return f"I understand you are experiencing {user_message}. Based on your symptoms, you should see a {specialization}. {advice}. Would you like me to book an appointment?"
+    
+    # Conversation history — follow up on last response
+    if len(history) >= 2:
+        last_user = next((m.text for m in reversed(history) if m.role == 'user'), None)
+        if last_user and last_user != user_message:
+            return f"I hear you. Could you please describe your symptoms a little more specifically? For example, where exactly is the pain, how long have you had it, and how severe is it on a scale of 1 to 10? This will help me connect you with the right specialist at {hospital_name}."
+    
+    # Default conversational fallback (NOT the same message every time)
+    return f"Thank you for sharing that. At {hospital_name}, we have specialists across all departments including Cardiology, Orthopedics, Neurology, Pediatrics and more. Can you tell me your exact symptom — for example, chest pain, fever, or joint pain — so I can guide you to the right doctor?"
+
+
+@app.post("/api/voice/chat")
+async def hospital_voice_chat(data: ChatRequest):
+    """
+    Intelligent conversational AI receptionist for a specific hospital.
+    Analyzes user messages using the existing NLP/disease engine.
+    Falls back to smart rule-based conversation if Groq API key is not set.
+    """
+    import os
+    api_key = os.getenv("GROQ_API_KEY", "")
+    
+    # Try Groq first (if configured)
+    if api_key and not api_key.startswith("gsk_..."):
+        try:
+            from groq import Groq
+            client = Groq(api_key=api_key)
+            system_prompt = f"You are an empathetic, highly efficient, human-like voice AI receptionist for {data.hospital_name}. A patient is calling to discuss their medical problem before booking. Keep responses VERY concise (1-2 sentences) as they will be spoken aloud. Be comforting, helpful and medically knowledgeable."
+            conversation = [{"role": "system", "content": system_prompt}]
+            for msg in data.history:
+                conversation.append({"role": "user" if msg.role == "user" else "assistant", "content": msg.text})
+            conversation.append({"role": "user", "content": data.message})
+            
+            completion = client.chat.completions.create(messages=conversation, model="llama3-8b-8192", temperature=0.7, max_tokens=150)
+            return {"response": completion.choices[0].message.content}
+        except Exception as e:
+            print(f"Groq error: {e}")
+    
+    # Smart rule-based response (no API key needed)
+    reply = build_smart_response(data.hospital_name, data.message, data.history)
+    return {"response": reply}
 
 # ============================================================
 #  STATS ROUTE (Dashboard)

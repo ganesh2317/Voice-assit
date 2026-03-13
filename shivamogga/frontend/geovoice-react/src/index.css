@@ -2,10 +2,151 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --neon-cyan: #00f3ff;
+  --neon-purple: #b026ff;
+  --glow-red: #ff2a2a;
+  --bg-dark: #050b14;
+  --panel-bg: rgba(5, 11, 20, 0.75);
+}
+
 html,
 body,
 #root {
     height: 100%;
     margin: 0;
     padding: 0;
+    font-family: 'Inter', sans-serif;
+    color: white;
+}
+
+/* Custom leaflet tweaks for dark mode */
+.leaflet-container {
+    background: var(--bg-dark) !important;
+}
+.leaflet-control-zoom {
+    display: none !important; /* Hide default controls to look cleaner */
+}
+
+/* Cyberpunk HUD Panels */
+.hud-panel {
+    background: var(--panel-bg);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(0, 243, 255, 0.3);
+    border-radius: 8px;
+    box-shadow: 0 0 15px rgba(0, 243, 255, 0.1);
+    color: white;
+}
+
+.hud-panel-header {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--neon-cyan);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+}
+
+.hud-btn {
+    background: transparent;
+    border: 1px solid var(--neon-cyan);
+    color: var(--neon-cyan);
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.hud-btn:hover {
+    background: rgba(0, 243, 255, 0.1);
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+}
+
+/* Glowing Markers */
+.red-glow-marker {
+    background-color: var(--glow-red);
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 0 10px var(--glow-red), 0 0 20px var(--glow-red);
+    animation: pulse-red 2s infinite;
+}
+
+.cyan-glow-marker {
+    background-color: var(--neon-cyan);
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.cyan-glow-marker::after {
+    content: '';
+    width: 200%;
+    height: 200%;
+    border: 1px solid var(--neon-cyan);
+    border-radius: 50%;
+    position: absolute;
+    animation: ripple-cyan 2s infinite;
+}
+
+/* Voice Button */
+.voice-hud-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--neon-purple);
+    border: none;
+    box-shadow: 0 0 20px rgba(176, 38, 255, 0.6);
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    z-index: 1000;
+}
+.voice-hud-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 30px rgba(176, 38, 255, 0.8);
+}
+.voice-hud-btn.listening {
+    animation: pulse-purple 1.5s infinite;
+    background: var(--glow-red);
+    box-shadow: 0 0 20px rgba(255, 42, 42, 0.6);
+}
+
+@keyframes pulse-red {
+    0% { box-shadow: 0 0 0 0 rgba(255, 42, 42, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(255, 42, 42, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 42, 42, 0); }
+}
+
+@keyframes pulse-purple {
+    0% { box-shadow: 0 0 0 0 rgba(176, 38, 255, 0.7); }
+    70% { box-shadow: 0 0 0 15px rgba(176, 38, 255, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(176, 38, 255, 0); }
+}
+
+@keyframes ripple-cyan {
+    0% { transform: scale(0.8); opacity: 1; }
+    100% { transform: scale(2); opacity: 0; }
+}
+
+/* Popup styling dark */
+.leaflet-popup-content-wrapper, .leaflet-popup-tip {
+    background: var(--panel-bg) !important;
+    border: 1px solid rgba(0, 243, 255, 0.3) !important;
+    color: white !important;
+    backdrop-filter: blur(8px);
+}
+.leaflet-popup-close-button {
+    color: var(--neon-cyan) !important;
 }
